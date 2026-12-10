@@ -1,0 +1,32 @@
+# Gradle
+.gradle/
+**/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Android 本地产物
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+
+# 调试码流
+*.h264
+
+# 签名材料
+*.jks
+*.keystore
+keystore.properties
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地工作记忆
+.workbuddy/
