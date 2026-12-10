@@ -1,13 +1,13 @@
 # LinkCast
 
-> ColorOS 设备 → Android 设备的自研投屏方案:屏幕镜像采集 → H.264 硬编 → TCP 直连 → 硬解渲染,零第三方依赖、低延迟。
+> ColorOS 系统设备 → Android 设备的自研投屏方案:屏幕镜像采集 → H.264 硬编 → TCP 直连 → 硬解渲染,零第三方依赖、低延迟。
 
-LinkCast 是一套端到端的屏幕镜像工具:发送端运行在 ColorOS 设备上,接收端运行在 Android 设备上(Android TV、电视盒子或安卓手机均可)。测试环境为一加 15 → 索尼 X91K(BRAVIA VH21, Android 12),但两端均不绑定具体机型。
+LinkCast 是一套端到端的屏幕镜像工具:发送端运行在 ColorOS 系统设备上,接收端运行在 Android 设备上(Android TV、电视盒子或安卓手机均可)。测试环境为一加 15 → 索尼 X91K(BRAVIA VH21, Android 12),但两端均不绑定具体机型。
 
 ## 模块
 
 - `app-tv` — Android 接收端(Android TV / 电视盒子 / 安卓手机,纯 Java、零第三方依赖)
-- `app-phone` — ColorOS 发送端(MediaProjection 录屏 + H.264 硬编 + 音频采集)
+- `app-phone` — ColorOS 系统设备发送端(MediaProjection 录屏 + H.264 硬编 + 音频采集)
 - `tools/stream_relay.py` — 调试用码流中继,落盘供 ffprobe 分析
 
 ## 为什么自研:起点与痛点
@@ -19,13 +19,13 @@ LinkCast 是一套端到端的屏幕镜像工具:发送端运行在 ColorOS 设�
 - **通用协议不适配**:DLNA/UPnP 只能推送媒体文件,做不到整屏镜像(浏览器、桌面、非媒体 App 都需要投)。
 - **接收端被系统限制**:在 Android TV 上安装第三方接收端,还要面对后台保活、开机自启、硬解兼容性等问题。
 
-目标因此很明确:ColorOS 设备采集整屏,硬编码后经局域网直连推给 Android 设备,接收端自己硬解渲染,全程不依赖任何第三方 SDK 或收费接收端。
+目标因此很明确:ColorOS 系统设备采集整屏,硬编码后经局域网直连推给 Android 设备,接收端自己硬解渲染,全程不依赖任何第三方 SDK 或收费接收端。
 
 ## 开发过程中的坑与取舍
 
 以下是实现过程中真实遇到的问题及最终采取的方案。代码里保留了对应注释,可按关键词在源码中检索。
 
-### 发送端(ColorOS)
+### 发送端(ColorOS 系统设备)
 
 | 问题 | 表现 | 最终方案 |
 |---|---|---|
