@@ -1,0 +1,52 @@
+name: 问题反馈
+description: 投屏失败、画面/声音异常等
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请尽量提供以下信息，便于复现定位。日志可用 `adb logcat -s LinkCast` 抓取。
+  - type: input
+    id: version
+    attributes:
+      label: LinkCast 版本
+      description: 发送端与接收端的版本号
+      placeholder: "两端均为 v0.2.0"
+    validations:
+      required: true
+  - type: input
+    id: sender
+    attributes:
+      label: 发送端设备与系统
+      placeholder: "一加 15 / ColorOS 15 / Android 15"
+    validations:
+      required: true
+  - type: input
+    id: receiver
+    attributes:
+      label: 接收端设备与系统
+      placeholder: "索尼 X91K / Android 12"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 发生了什么，期望是什么
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 接收端打开，记下配对码
+        2. 发送端扫描并连接
+        3. ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: adb logcat -s LinkCast 的输出
+      render: shell

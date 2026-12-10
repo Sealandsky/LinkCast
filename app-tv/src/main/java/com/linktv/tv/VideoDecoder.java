@@ -203,6 +203,7 @@ public class VideoDecoder {
             try {
                 decodeThread.join(1000);
             } catch (InterruptedException ignored) {
+                // 资源清理路径，失败可安全忽略
             }
         }
         synchronized (CODEC_LOCK) {
@@ -210,10 +211,12 @@ public class VideoDecoder {
                 try {
                     decoder.stop();
                 } catch (Exception ignored) {
+                    // 资源清理路径，失败可安全忽略
                 }
                 try {
                     decoder.release();
                 } catch (Exception ignored) {
+                    // 资源清理路径，失败可安全忽略
                 }
                 decoder = null;
             }

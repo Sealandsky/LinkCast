@@ -55,6 +55,7 @@ public class ScreenCastService extends Service {
     public static final String EXTRA_RESULT_DATA = "result_data";
     public static final String EXTRA_HOST = "host";
     public static final String EXTRA_AUDIO_ON = "audio_on";
+    public static final String EXTRA_PIN = "pin";
     public static final int PORT = 28900;
     public static final int AUDIO_PORT = 28901;
 
@@ -116,6 +117,7 @@ public class ScreenCastService extends Service {
     private int castHeight;
     private int castCropTop;
     private String castHost;
+    private int pin; // 接收端 UDP 发现应答中携带的配对码
     private Socket activeSocket;
     private volatile boolean pendingRotation = false;
     private boolean listenerRegistered = false;
@@ -179,6 +181,7 @@ public class ScreenCastService extends Service {
         int resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0);
         Intent resultData = intent.getParcelableExtra(EXTRA_RESULT_DATA);
         String host = intent.getStringExtra(EXTRA_HOST);
+        pin = intent.getIntExtra(EXTRA_PIN, 0);
         if (resultData == null || host == null) {
             post("投屏参数缺失");
             stopCasting();
@@ -255,9 +258,10 @@ public class ScreenCastService extends Service {
                 aOut.write('L');
                 aOut.write('T');
                 aOut.write('A');
-                aOut.write('1');
+                aOut.write('2');
                 aOut.writeShort(48000);
                 aOut.writeShort(2);
+                aOut.writeInt(pin);
                 aOut.flush();
                 post("声音投屏已开启");
 
@@ -327,6 +331,7 @@ public class ScreenCastService extends Service {
                     try {
                         record.stop();
                     } catch (Exception ignored) {
+                        // 资源清理/可选能力探测，失败可安全忽略
                     }
                     record.release();
                 }
@@ -334,16 +339,19 @@ public class ScreenCastService extends Service {
                     try {
                         encoder.stop();
                     } catch (Exception ignored) {
+                        // 资源清理/可选能力探测，失败可安全忽略
                     }
                     try {
                         encoder.release();
                     } catch (Exception ignored) {
+                        // 资源清理/可选能力探测，失败可安全忽略
                     }
                 }
                 if (socket != null) {
                     try {
                         socket.close();
                     } catch (IOException ignored) {
+                        // 资源清理/可选能力探测，失败可安全忽略
                     }
                 }
                 if (audioEnabled && !stopping) {
@@ -362,6 +370,7 @@ public class ScreenCastService extends Service {
             try {
                 s.close();
             } catch (IOException ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
         }
         Thread t = audioThread;
@@ -416,11 +425,13 @@ public class ScreenCastService extends Service {
             try {
                 format.setInteger("max-bframes", 0); // B 帧增加延迟
             } catch (Exception ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
             if (Build.VERSION.SDK_INT >= 30) {
                 try {
                     format.setInteger(MediaFormat.KEY_LATENCY, 0);
                 } catch (Exception ignored) {
+                    // 资源清理/可选能力探测，失败可安全忽略
                 }
             }
 
@@ -489,14 +500,15 @@ public class ScreenCastService extends Service {
             socket.connect(new java.net.InetSocketAddress(InetAddress.getByName(host), port), 4000);
             socket.setTcpNoDelay(true);
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            // 协议头 v1.2:"LTV2" + u16 宽 + u16 高 + u16 顶部裁剪(大端)
+            // 协议头 v1.4:"LTV3" + u16 宽 + u16 高 + u16 顶部裁剪 + u32 配对码(大端)
             out.write('L');
             out.write('T');
             out.write('V');
-            out.write('2');
+            out.write('3');
             out.writeShort(castWidth);
             out.writeShort(castHeight);
             out.writeShort(castCropTop);
+            out.writeInt(pin);
             out.flush();
             streamConnected = true;
             post("已连接电视,投屏中");
@@ -518,11 +530,13 @@ public class ScreenCastService extends Service {
                             break; // 真正的连接错误(RST 等)
                         }
                     }
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    Log.w("LinkCast", "watchdog 读取异常: " + e.getMessage());
                 }
                 try {
                     socket.close();
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    Log.d("LinkCast", "watchdog socket 关闭异常: " + e.getMessage());
                 }
             }, "LinkCast-Watch");
             watchdog.start();
@@ -591,7 +605,8 @@ public class ScreenCastService extends Service {
                 post("连接中断,自动重连(" + retries + "/5)…");
                 try {
                     android.os.SystemClock.sleep(2000);
-                } catch (Exception ignored) {
+                } catch (Exception e) {
+                    Log.w("LinkCast", "重连退避被中断: " + e.getMessage());
                 }
                 restartPipeline();
             } else {
@@ -797,6 +812,7 @@ public class ScreenCastService extends Service {
                 try {
                     castThread.join(1500);
                 } catch (InterruptedException ignored) {
+                    // 资源清理/可选能力探测，失败可安全忽略
                 }
             }
             releaseAll();
@@ -866,6 +882,7 @@ public class ScreenCastService extends Service {
             try {
                 getSystemService(WindowManager.class).removeView(damageOverlay);
             } catch (Exception ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
             damageOverlay = null;
         }
@@ -1047,6 +1064,7 @@ public class ScreenCastService extends Service {
                 EGL14.eglDestroySurface(eglDisplay, eglEncoderSurface);
             }
         } catch (Throwable ignored) {
+            // 资源清理/可选能力探测，失败可安全忽略
         }
         eglEncoderSurface = null;
     }
@@ -1145,6 +1163,7 @@ public class ScreenCastService extends Service {
                     eglDisplay = null;
                 }
             } catch (Throwable ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
             if (glThread != null) {
                 glThread.quitSafely();
@@ -1163,10 +1182,12 @@ public class ScreenCastService extends Service {
             try {
                 encoder.stop();
             } catch (Exception ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
             try {
                 encoder.release();
             } catch (Exception ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
             encoder = null;
         }
@@ -1174,6 +1195,7 @@ public class ScreenCastService extends Service {
             try {
                 inputSurface.release();
             } catch (Exception ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
             inputSurface = null;
         }
@@ -1205,6 +1227,7 @@ public class ScreenCastService extends Service {
             try {
                 t.join(2000);
             } catch (InterruptedException ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
         }
     }
@@ -1280,7 +1303,8 @@ public class ScreenCastService extends Service {
                 return (r == android.view.Surface.ROTATION_90
                         || r == android.view.Surface.ROTATION_270) ? 1 : 0;
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Log.d("LinkCast", "Display 取旋转失败，走配置兜底: " + e.getMessage());
         }
         try {
             int ori = getResources().getConfiguration().orientation;
@@ -1290,7 +1314,8 @@ public class ScreenCastService extends Service {
             if (ori == android.content.res.Configuration.ORIENTATION_PORTRAIT) {
                 return 0;
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Log.d("LinkCast", "配置取方向失败: " + e.getMessage());
         }
         return lastRotation == 1 ? 1 : 0;
     }
@@ -1313,6 +1338,7 @@ public class ScreenCastService extends Service {
             try {
                 socket.close(); // 触发 streamLoop 走重建分支
             } catch (IOException ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
         } else {
             pendingRotation = true;
@@ -1354,12 +1380,14 @@ public class ScreenCastService extends Service {
                 ((DisplayManager) getSystemService(DISPLAY_SERVICE))
                         .unregisterDisplayListener(displayListener);
             } catch (Exception ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
         }
         if (virtualDisplay != null) {
             try {
                 virtualDisplay.release();
             } catch (Exception ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
             virtualDisplay = null;
         }
@@ -1368,6 +1396,7 @@ public class ScreenCastService extends Service {
             try {
                 projection.stop();
             } catch (Exception ignored) {
+                // 资源清理/可选能力探测，失败可安全忽略
             }
             projection = null;
         }
@@ -1402,6 +1431,7 @@ public class ScreenCastService extends Service {
             params.putInt("request-sync-frame", 0); // MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME
             encoder.setParameters(params);
         } catch (Exception ignored) {
+            // 资源清理/可选能力探测，失败可安全忽略
         }
     }
 

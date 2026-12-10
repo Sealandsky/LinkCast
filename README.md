@@ -22,6 +22,7 @@
 
 - **免费替代收费接收端** —— 不依赖乐播/当贝，也不依赖被国行固件移除的 Miracast
 - **整屏镜像** —— 浏览器、桌面、任意 App 都能投，不只是推送媒体文件
+- **自动发现 + 配对码** —— 发送端一键扫描局域网接收端，无需手填 IP；每次启动随机配对码防止误连
 - **声音同步** —— 音视频走独立通道，投屏中可实时开关声音
 - **低延迟** —— 自研裸 TCP + H.264 Annex B，绕开标准投屏协议的额外开销
 - **零第三方依赖** —— 两端纯 Java 实现，无 SDK、无 native 库
@@ -37,16 +38,18 @@
 
 | 文件 | 装到 | 角色 |
 |---|---|---|
-| `LinkCast-Phone-v0.1.0.apk` | ColorOS 系统设备 | 发送端（投出屏幕） |
-| `LinkCast-TV-v0.1.0.apk` | Android TV / 电视盒子 / 安卓手机 | 接收端（显示画面） |
+| `LinkCast-Phone-v0.2.0.apk` | ColorOS 系统设备 | 发送端（投出屏幕） |
+| `LinkCast-TV-v0.2.0.apk` | Android TV / 电视盒子 / 安卓手机 | 接收端（显示画面） |
+
+> 两端版本号必须一致。从 v0.1.0 升级需**两端都更新**（协议与鉴权机制有变更）。
 
 ### 2. 安装
 
 把 APK 传到设备上安装（需允许「安装未知来源应用」），两端都要装：
 
 ```bash
-adb install -r LinkCast-TV-v0.1.0.apk
-adb install -r LinkCast-Phone-v0.1.0.apk
+adb install -r LinkCast-TV-v0.2.0.apk
+adb install -r LinkCast-Phone-v0.2.0.apk
 ```
 
 接收端若通过无线 ADB 安装，需先开启开发者选项与网络 ADB：
@@ -57,9 +60,9 @@ adb connect <接收端IP>:5555
 
 ### 3. 开始投屏
 
-1. **接收端**打开 LinkCast，记下屏幕上显示的本机 IP。
-2. **发送端**打开 LinkCast，填入该 IP，按需勾选「同时投屏声音」。
-3. 点「开始投屏」，授权屏幕录制，画面即出现在接收端。
+1. **接收端**打开 LinkCast，屏幕显示本机 IP 与随机**配对码**。
+2. **发送端**打开 LinkCast，点「扫描局域网接收端」——会自动填入 IP 与配对码（也可手动填写）。
+3. 按需勾选「同时投屏手机声音」，点「开始投屏」，授权屏幕录制即可。
 
 > 首次安装建议一并发给发送端**悬浮窗权限**，用于避免静止画面时旋转卡帧（原因见「已知限制」）。
 
@@ -84,22 +87,31 @@ adb connect <接收端IP>:5555
 
 ### 模块
 
-- `app-phone` —— ColorOS 系统设备发送端（MediaProjection 录屏 + H.264 硬编 + 音频采集）
-- `app-tv` —— Android 接收端（纯 Java、零第三方依赖）
+- `app-phone` —— ColorOS 系统设备发送端（MediaProjection 录屏 + H.264 硬编 + 音频采集 + UDP 设备发现）
+- `app-tv` —— Android 接收端（纯 Java、零第三方依赖，含 UDP 发现服务与配对码鉴权）
 - `tools/stream_relay.py` —— 调试用码流中继，落盘供 ffprobe 分析
 
-### 传输协议 v1.3
+关键类：`DeviceDiscovery` / `DiscoveryCodec`（发送端扫描与解析）、`DiscoveryServer` / `NetworkHelper`（接收端发现与网卡过滤）、`StreamServer` / `AudioServer`（带配对码校验的双通道）。
+
+### 设备发现（UDP 28902）
+
+- 接收端监听 UDP `28902`，持有 WiFi MulticastLock 以可靠接收广播
+- 发送端广播 `"LINKCAST_DISCOVER?"`，接收端回 `"LINKCAST|<IP>|<视频端口>|<配对码>"`
+- 发送端据此自动填入 IP 与配对码；配对码每次启动随机生成（100000–999999）
+
+### 传输协议 v1.4
 
 **视频（TCP 28900）**
 
 - 接收端监听 `28900`，同一时刻仅一个客户端（新连接踢旧连接）
-- 握手头（连接后首包）：`"LTV2"` + `u16 宽` + `u16 高` + `u16 顶部裁剪`（大端；兼容 `"LTV1"` 无裁剪）
+- 握手头（连接后首包）：`"LTV3"` + `u16 宽` + `u16 高` + `u16 顶部裁剪` + `u32 配对码`（大端；兼容旧版 `"LTV2"` 无配对码、`"LTV1"` 无裁剪）
+- 配对码不匹配时接收端立即拒绝连接
 - 帧格式：`[4 字节大端长度][H.264 Annex B access unit]`，关键帧前带 SPS+PPS
 - 接收端握手即应用显示变换（TextureView 矩阵，含状态栏裁剪偏移），不等解码器格式事件
 
 **声音（TCP 28901，独立通道，发送端可实时开关）**
 
-- 握手头：`"LTA1"` + `u16 采样率` + `u16 声道数`
+- 握手头：`"LTA2"` + `u16 采样率` + `u16 声道数` + `u32 配对码`（兼容旧版 `"LTA1"` 无配对码）
 - 首帧：`u16 长度 + AAC AudioSpecificConfig(csd-0)`
 - 其余帧：`u16 长度 + AAC 裸帧`（48kHz 立体声 AAC-LC 128kbps）
 - 接收端 AAC 解码 → AudioTrack 直写，走接收端音量
@@ -109,17 +121,18 @@ adb connect <接收端IP>:5555
 
 ## 从源码构建
 
-需要 JDK 17 与 Android SDK（compileSdk 34）：
+需要 JDK 17 与 Android SDK（compileSdk 34）。版本号统一在 `gradle.properties` 的 `versionCode` / `versionName` 定义，两端共享。
 
 ```bash
-./gradlew :app-tv:assembleDebug
-./gradlew :app-phone:assembleDebug
+./gradlew :app-tv:assembleDebug :app-phone:assembleDebug   # debug 包
+./gradlew :app-tv:assembleRelease :app-phone:assembleRelease  # release 包（需签名配置）
+./gradlew testDebugUnitTest                                  # 单元测试
 ```
 
 产物：
 
-- `app-tv/build/outputs/apk/debug/app-tv-debug.apk`
-- `app-phone/build/outputs/apk/debug/app-phone-debug.apk`
+- `app-tv/build/outputs/apk/{debug,release}/app-tv-{debug,release}.apk`
+- `app-phone/build/outputs/apk/{debug,release}/app-phone-{debug,release}.apk`
 
 安装到设备：
 
@@ -128,7 +141,7 @@ adb install -r app-tv/build/outputs/apk/debug/app-tv-debug.apk
 adb install -r app-phone/build/outputs/apk/debug/app-phone-debug.apk
 ```
 
-接收端 IP 变动时，可用 SSDP 或路由器 DHCP 列表重新定位，并在 App 内填写。
+**发布签名**：release 包签名凭据放在项目根目录的 `keystore.properties`（格式见 `CONTRIBUTING.md`），该文件与 `*.jks` 均已 gitignore。未提供该文件时 release 构建仍可完成，只是产物未签名。CI（GitHub Actions）在每次 push/PR 时自动跑单元测试并构建 debug 包。
 
 ---
 
@@ -138,6 +151,7 @@ adb install -r app-phone/build/outputs/apk/debug/app-phone-debug.apk
 - ColorOS 锁屏会撤销 MediaProjection，投屏需保持亮屏解锁
 - 全屏沉浸应用不绘制状态栏，镜像顶部为黑条（与发送端实际显示一致）
 - 投屏静止画面依赖「损伤发生器」持续制造显示损伤，需授权悬浮窗权限才能完全避免旋转后卡帧
+- **网络安全**：视频/音频走明文 TCP，配对码仅做连接鉴权、不加密内容。请在可信局域网使用；公共 WiFi 下同一网段设备理论上可嗅探屏幕内容。配对码每次启动随机，可降低被误连/蹭连的概率。
 
 ---
 

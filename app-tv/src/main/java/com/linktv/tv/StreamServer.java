@@ -28,13 +28,15 @@ public class StreamServer extends Thread {
 
     private final Listener listener;
     private final Surface surface;
+    private final int pin;
     private volatile boolean running = true;
     private volatile Socket client;
     private ServerSocket serverSocket;
 
-    public StreamServer(Listener listener, Surface surface) {
+    public StreamServer(Listener listener, Surface surface, int pin) {
         this.listener = listener;
         this.surface = surface;
+        this.pin = pin;
         setName("LinkCast-Server");
     }
 
@@ -53,6 +55,7 @@ public class StreamServer extends Thread {
                     try {
                         bound.close();
                     } catch (IOException ignored) {
+                        // 资源清理路径，失败可安全忽略
                     }
                     bound = null;
                 }
@@ -94,13 +97,22 @@ public class StreamServer extends Thread {
         try {
             DataInputStream in = new DataInputStream(
                     new BufferedInputStream(socket.getInputStream(), 128 * 1024));
-            // 协议头 v1.2:"LTV2"+宽+高+顶部裁剪;兼容 v1.1:"LTV1"+宽+高
+            // 协议头 v1.4:"LTV3"+宽+高+顶部裁剪+u32 配对码;兼容 v1.2 LTV2 / v1.1 LTV1
             byte[] magic = new byte[4];
             in.readFully(magic);
             int width;
             int height;
             int cropTop;
-            if (magic[0] == 'L' && magic[1] == 'T' && magic[2] == 'V' && magic[3] == '2') {
+            if (magic[0] == 'L' && magic[1] == 'T' && magic[2] == 'V' && magic[3] == '3') {
+                width = in.readUnsignedShort();
+                height = in.readUnsignedShort();
+                cropTop = in.readUnsignedShort();
+                int token = in.readInt();
+                if (token != pin) {
+                    post("配对码错误，已拒绝连接");
+                    return;
+                }
+            } else if (magic[0] == 'L' && magic[1] == 'T' && magic[2] == 'V' && magic[3] == '2') {
                 width = in.readUnsignedShort();
                 height = in.readUnsignedShort();
                 cropTop = in.readUnsignedShort();
@@ -150,6 +162,7 @@ public class StreamServer extends Thread {
             try {
                 serverSocket.close();
             } catch (IOException ignored) {
+                // 资源清理路径，失败可安全忽略
             }
         }
     }
@@ -165,6 +178,7 @@ public class StreamServer extends Thread {
             try {
                 socket.close();
             } catch (IOException ignored) {
+                // 资源清理路径，失败可安全忽略
             }
         }
     }

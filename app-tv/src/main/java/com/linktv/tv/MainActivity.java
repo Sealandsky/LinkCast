@@ -14,24 +14,24 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
-import java.net.Inet4Address;
-import java.net.InetAddress;
-import java.net.NetworkInterface;
-import java.net.SocketException;
-import java.util.Enumeration;
+import java.util.Random;
 
 public class MainActivity extends Activity implements StreamServer.Listener {
 
     private StreamServer server;
     private AudioServer audioServer;
+    private DiscoveryServer discoveryServer;
     private TextView statusView;
     private TextureView textureView;
     private String lanIp = "未获取到网络";
+    private int pin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        lanIp = getLanIp();
+        lanIp = NetworkHelper.pickLanIp();
+        // 每次启动生成 6 位配对码，发送端通过 UDP 发现自动获取并在 TCP 握手时携带
+        pin = 100000 + new Random().nextInt(900000);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -53,14 +53,16 @@ public class MainActivity extends Activity implements StreamServer.Listener {
 
         setContentView(root);
 
-        audioServer = new AudioServer();
+        audioServer = new AudioServer(pin);
         audioServer.start();
+        discoveryServer = new DiscoveryServer(this, lanIp, pin);
+        discoveryServer.start();
 
         texture.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
             public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h) {
                 if (server == null) {
-                    server = new StreamServer(MainActivity.this, new Surface(st));
+                    server = new StreamServer(MainActivity.this, new Surface(st), pin);
                     server.start();
                 }
             }
@@ -90,6 +92,10 @@ public class MainActivity extends Activity implements StreamServer.Listener {
             audioServer.shutdown();
             audioServer = null;
         }
+        if (discoveryServer != null) {
+            discoveryServer.shutdown();
+            discoveryServer = null;
+        }
         super.onDestroy();
     }
 
@@ -111,7 +117,8 @@ public class MainActivity extends Activity implements StreamServer.Listener {
     @SuppressLint("SetTextI18n")
     private void updateStatus(String message) {
         if (statusView != null) {
-            statusView.setText("LinkCast 接收端\n" + lanIp + ":" + StreamServer.PORT + "\n\n" + message);
+            statusView.setText("LinkCast 接收端\n" + lanIp + ":" + StreamServer.PORT
+                    + "\n配对码 " + pin + "\n\n" + message);
         }
     }
 
@@ -170,26 +177,5 @@ public class MainActivity extends Activity implements StreamServer.Listener {
             server.shutdown();
             server = null;
         }
-    }
-
-    private static String getLanIp() {
-        try {
-            Enumeration<NetworkInterface> nis = NetworkInterface.getNetworkInterfaces();
-            while (nis.hasMoreElements()) {
-                NetworkInterface ni = nis.nextElement();
-                if (!ni.isUp() || ni.isLoopback()) {
-                    continue;
-                }
-                Enumeration<InetAddress> addrs = ni.getInetAddresses();
-                while (addrs.hasMoreElements()) {
-                    InetAddress a = addrs.nextElement();
-                    if (a instanceof Inet4Address && !a.isLoopbackAddress()) {
-                        return a.getHostAddress();
-                    }
-                }
-            }
-        } catch (SocketException ignored) {
-        }
-        return "未获取到网络";
     }
 }

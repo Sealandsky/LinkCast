@@ -23,9 +23,11 @@ import java.nio.ByteBuffer;
 public class AudioServer extends Thread {
 
     private ServerSocket serverSocket;
+    private final int pin;
     private volatile boolean running = true;
 
-    public AudioServer() {
+    public AudioServer(int pin) {
+        this.pin = pin;
         setName("LinkCast-AudioSrv");
     }
 
@@ -43,6 +45,7 @@ public class AudioServer extends Thread {
                     try {
                         bound.close();
                     } catch (IOException ignored) {
+                        // 资源清理路径，失败可安全忽略
                     }
                     bound = null;
                 }
@@ -71,6 +74,7 @@ public class AudioServer extends Thread {
                 try {
                     socket.close();
                 } catch (IOException ignored) {
+                    // 资源清理路径，失败可安全忽略
                 }
                 break;
             }
@@ -86,11 +90,20 @@ public class AudioServer extends Thread {
             DataInputStream in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
             byte[] magic = new byte[4];
             in.readFully(magic);
-            if (magic[0] != 'L' || magic[1] != 'T' || magic[2] != 'A' || magic[3] != '1') {
+            if (magic[0] != 'L' || magic[1] != 'T' || magic[2] != 'A'
+                    || (magic[3] != '1' && magic[3] != '2')) {
                 throw new IOException("音频协议头不匹配");
             }
             int sampleRate = in.readUnsignedShort();
             int channels = in.readUnsignedShort();
+            if (magic[3] == '2') {
+                // LTA2 在头部末尾多带 u32 配对码
+                int token = in.readInt();
+                if (token != pin) {
+                    LogUtil.i("音频配对码错误，已拒绝连接");
+                    return;
+                }
+            }
             int csdLen = in.readUnsignedShort();
             byte[] csd = new byte[csdLen];
             in.readFully(csd);
@@ -171,6 +184,7 @@ public class AudioServer extends Thread {
                 try {
                     track.stop();
                 } catch (Exception ignored) {
+                    // 资源清理路径，失败可安全忽略
                 }
                 track.release();
             }
@@ -178,15 +192,18 @@ public class AudioServer extends Thread {
                 try {
                     decoder.stop();
                 } catch (Exception ignored) {
+                    // 资源清理路径，失败可安全忽略
                 }
                 try {
                     decoder.release();
                 } catch (Exception ignored) {
+                    // 资源清理路径，失败可安全忽略
                 }
             }
             try {
                 socket.close();
             } catch (IOException ignored) {
+                // 资源清理路径，失败可安全忽略
             }
             LogUtil.i("音频会话关闭");
         }
@@ -198,6 +215,7 @@ public class AudioServer extends Thread {
             try {
                 serverSocket.close();
             } catch (IOException ignored) {
+                // 资源清理路径，失败可安全忽略
             }
         }
     }

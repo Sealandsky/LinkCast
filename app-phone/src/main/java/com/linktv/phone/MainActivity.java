@@ -22,11 +22,13 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
 
     private MediaProjectionManager projectionManager;
     private EditText ipInput;
+    private EditText pinInput;
     private CheckBox audioToggle;
     private CheckBox muteToggle;
     private Button castButton;
     private TextView statusView;
     private String pendingHost;
+    private int pendingPin;
     private boolean casting = false;
 
     @Override
@@ -48,6 +50,15 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
         ipInput = new EditText(this);
         ipInput.setHint("电视 IP 地址");
         ipInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+
+        Button scanButton = new Button(this);
+        scanButton.setText("扫描局域网接收端");
+        scanButton.setAllCaps(false);
+        scanButton.setOnClickListener(v -> scanDevices());
+
+        pinInput = new EditText(this);
+        pinInput.setHint("配对码(扫描后自动填入)");
+        pinInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
 
         audioToggle = new CheckBox(this);
         audioToggle.setText("同时投屏手机声音");
@@ -87,6 +98,8 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         root.addView(title, match);
         root.addView(ipInput, match);
+        root.addView(scanButton, match);
+        root.addView(pinInput, match);
         root.addView(audioToggle, match);
         root.addView(muteToggle, match);
         root.addView(castButton, match);
@@ -163,6 +176,27 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
         }
     }
 
+    /** 后台扫描局域网接收端，找到后自动填入 IP 与配对码。 */
+    private void scanDevices() {
+        setStatus("扫描中…");
+        new Thread(() -> {
+            final java.util.List<DiscoveryCodec.Device> devices =
+                    DeviceDiscovery.scan(this, 1500);
+            runOnUiThread(() -> {
+                if (devices.isEmpty()) {
+                    setStatus("未发现接收端，请确认两端同网段且接收端已打开");
+                    return;
+                }
+                DiscoveryCodec.Device first = devices.get(0);
+                ipInput.setText(first.ip);
+                pinInput.setText(String.valueOf(first.pin));
+                setStatus(devices.size() > 1
+                        ? "发现 " + devices.size() + " 个接收端，已选 " + first.ip
+                        : "已发现 " + first.ip + "，配对码已填入");
+            });
+        }, "LinkCast-Discovery").start();
+    }
+
     private void toggle() {
         if (casting) {
             startService(new Intent(this, ScreenCastService.class).setAction(ScreenCastService.ACTION_STOP));
@@ -174,10 +208,21 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
         }
         String host = ipInput.getText().toString().trim();
         if (host.isEmpty()) {
-            setStatus("请先填写电视 IP");
+            setStatus("请先扫描或填写接收端 IP");
             return;
         }
+        String pinText = pinInput.getText().toString().trim();
+        int pin = 0;
+        if (!pinText.isEmpty()) {
+            try {
+                pin = Integer.parseInt(pinText);
+            } catch (NumberFormatException e) {
+                setStatus("配对码必须是数字");
+                return;
+            }
+        }
         pendingHost = host;
+        pendingPin = pin;
         startActivityForResult(projectionManager.createScreenCaptureIntent(), REQUEST_CAPTURE);
     }
 
@@ -195,6 +240,7 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
                 .putExtra(ScreenCastService.EXTRA_RESULT_CODE, resultCode)
                 .putExtra(ScreenCastService.EXTRA_RESULT_DATA, data)
                 .putExtra(ScreenCastService.EXTRA_HOST, pendingHost)
+                .putExtra(ScreenCastService.EXTRA_PIN, pendingPin)
                 .putExtra(ScreenCastService.EXTRA_AUDIO_ON, audioToggle.isChecked());
         startForegroundService(service);
         casting = true;
