@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme for 10-foot UI; brand anchor #1E6FFF lifted to #6EA8FF for AA on dark surfaces -->
+    <color name="background">#FF0A121E</color>
+    <color name="surface">#FF14263E</color>
+    <color name="surface_variant">#FF1B3352</color>
+    <color name="primary">#FF6EA8FF</color>
+    <color name="primary_container">#FF1B3A66</color>
+    <color name="on_primary">#FF08213F</color>
+    <color name="on_surface">#FFF2F7FF</color>
+    <color name="on_surface_variant">#FFA9BEDC</color>
+    <color name="outline">#FF2C4467</color>
+
+    <color name="success">#FF7CE0B0</color>
+    <color name="warning">#FFFFD68A</color>
+    <color name="error">#FFFFB4AB</color>
+    <color name="ripple">#336EA8FF</color>
+</resources>

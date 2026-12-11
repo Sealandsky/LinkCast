@@ -7,12 +7,10 @@ import android.content.pm.PackageManager;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.TypedValue;
-import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class MainActivity extends Activity implements ScreenCastService.Listener {
@@ -36,34 +34,20 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
         super.onCreate(savedInstanceState);
         projectionManager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER);
-        int pad = dp(24);
-        root.setPadding(pad, pad, pad, pad);
+        setContentView(R.layout.activity_main);
+        View root = findViewById(R.id.root);
+        ipInput = findViewById(R.id.ip_input);
+        pinInput = findViewById(R.id.pin_input);
+        audioToggle = findViewById(R.id.audio_toggle);
+        muteToggle = findViewById(R.id.mute_toggle);
+        castButton = findViewById(R.id.cast_button);
+        statusView = findViewById(R.id.status_view);
+        Button scanButton = findViewById(R.id.scan_button);
+        Button overlayButton = findViewById(R.id.overlay_button);
 
-        TextView title = new TextView(this);
-        title.setText("LinkCast 发送端");
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
-        title.setGravity(Gravity.CENTER);
-
-        ipInput = new EditText(this);
-        ipInput.setHint("电视 IP 地址");
-        ipInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-
-        Button scanButton = new Button(this);
-        scanButton.setText("扫描局域网接收端");
-        scanButton.setAllCaps(false);
         scanButton.setOnClickListener(v -> scanDevices());
+        castButton.setOnClickListener(v -> toggle());
 
-        pinInput = new EditText(this);
-        pinInput.setHint("配对码(扫描后自动填入)");
-        pinInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-
-        audioToggle = new CheckBox(this);
-        audioToggle.setText("同时投屏手机声音");
-        audioToggle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        audioToggle.setChecked(true);
         audioToggle.setOnCheckedChangeListener((b, on) -> {
             // 投屏中实时开关;未投屏时记录意图,下次开始投屏时生效
             Intent i = new Intent(this, ScreenCastService.class)
@@ -76,40 +60,9 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
                 muteToggle.setChecked(false); // 触发监听 → 解除静音
             }
         });
-
-        muteToggle = new CheckBox(this);
-        muteToggle.setText("手机静音(声音只从电视出)");
-        muteToggle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        muteToggle.setEnabled(false);
         muteToggle.setOnCheckedChangeListener((b, mute) -> setPhoneMediaMuted(mute));
 
-        castButton = new Button(this);
-        castButton.setText("开始投屏");
-        castButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        castButton.setOnClickListener(v -> toggle());
-
-        statusView = new TextView(this);
-        statusView.setText("就绪");
-        statusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        statusView.setGravity(Gravity.CENTER);
-        statusView.setPadding(0, dp(16), 0, 0);
-
-        LinearLayout.LayoutParams match = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        root.addView(title, match);
-        root.addView(ipInput, match);
-        root.addView(scanButton, match);
-        root.addView(pinInput, match);
-        root.addView(audioToggle, match);
-        root.addView(muteToggle, match);
-        root.addView(castButton, match);
-        root.addView(statusView, match);
-
         // 悬浮窗授权:1px 损伤发生器需要它,防止旋转/静止后电视锁存旧帧
-        Button overlayButton = new Button(this);
-        overlayButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        overlayButton.setAllCaps(false);
-        root.addView(overlayButton, match);
         updateOverlayButton(overlayButton);
         overlayButton.setOnClickListener(v -> {
             if (android.provider.Settings.canDrawOverlays(this)) {
@@ -120,8 +73,6 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
                     android.net.Uri.parse("package:" + getPackageName()));
             startActivity(intent);
         });
-
-        setContentView(root);
         // 状态栏 inset 供投屏协议上报(ColorOS 捕获不含状态栏区域,渲染为黑)
         root.post(() -> {
             android.view.WindowInsets wi = root.getRootWindowInsets();
@@ -141,8 +92,8 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
 
     private void updateOverlayButton(Button overlayButton) {
         boolean granted = android.provider.Settings.canDrawOverlays(this);
-        overlayButton.setText(granted ? "悬浮窗已授权(防旋转卡帧)"
-                : "点此授权悬浮窗(防止旋转后画面卡住)");
+        overlayButton.setText(getString(granted ? R.string.overlay_granted
+                : R.string.overlay_request));
         overlayButton.setEnabled(!granted);
     }
 
@@ -152,7 +103,7 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
         ScreenCastService.setListener(this);
         // 旋转会重建 Activity,按钮状态从服务同步,避免"显示开始投屏但实际在投"
         casting = ScreenCastService.isCasting();
-        castButton.setText(casting ? "停止投屏" : "开始投屏");
+        castButton.setText(getString(casting ? R.string.action_stop : R.string.action_cast));
     }
 
     @Override
@@ -172,27 +123,27 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
                     0);
         }
         if (statusView != null && casting) {
-            setStatus(mute ? "已静音手机,声音仅从电视出" : "就绪");
+            setStatus(getString(mute ? R.string.status_muted : R.string.status_ready));
         }
     }
 
     /** 后台扫描局域网接收端，找到后自动填入 IP 与配对码。 */
     private void scanDevices() {
-        setStatus("扫描中…");
+        setStatus(getString(R.string.status_scanning));
         new Thread(() -> {
             final java.util.List<DiscoveryCodec.Device> devices =
                     DeviceDiscovery.scan(this, 1500);
             runOnUiThread(() -> {
                 if (devices.isEmpty()) {
-                    setStatus("未发现接收端，请确认两端同网段且接收端已打开");
+                    setStatus(getString(R.string.status_no_device));
                     return;
                 }
                 DiscoveryCodec.Device first = devices.get(0);
                 ipInput.setText(first.ip);
                 pinInput.setText(String.valueOf(first.pin));
                 setStatus(devices.size() > 1
-                        ? "发现 " + devices.size() + " 个接收端，已选 " + first.ip
-                        : "已发现 " + first.ip + "，配对码已填入");
+                        ? getString(R.string.status_discovered_many, devices.size(), first.ip)
+                        : getString(R.string.status_discovered_one, first.ip));
             });
         }, "LinkCast-Discovery").start();
     }
@@ -201,14 +152,14 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
         if (casting) {
             startService(new Intent(this, ScreenCastService.class).setAction(ScreenCastService.ACTION_STOP));
             casting = false;
-            castButton.setText("开始投屏");
-            setStatus("已停止");
+            castButton.setText(getString(R.string.action_cast));
+            setStatus(getString(R.string.status_stopped));
             setPhoneMediaMuted(false); // 停止投屏自动恢复手机声音
             return;
         }
         String host = ipInput.getText().toString().trim();
         if (host.isEmpty()) {
-            setStatus("请先扫描或填写接收端 IP");
+            setStatus(getString(R.string.status_host_empty));
             return;
         }
         String pinText = pinInput.getText().toString().trim();
@@ -217,7 +168,7 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
             try {
                 pin = Integer.parseInt(pinText);
             } catch (NumberFormatException e) {
-                setStatus("配对码必须是数字");
+                setStatus(getString(R.string.status_pin_invalid));
                 return;
             }
         }
@@ -233,7 +184,7 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
             return;
         }
         if (resultCode != RESULT_OK || data == null) {
-            setStatus("未授权屏幕录制");
+            setStatus(getString(R.string.status_capture_denied));
             return;
         }
         Intent service = new Intent(this, ScreenCastService.class)
@@ -244,8 +195,8 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
                 .putExtra(ScreenCastService.EXTRA_AUDIO_ON, audioToggle.isChecked());
         startForegroundService(service);
         casting = true;
-        castButton.setText("停止投屏");
-        setStatus("启动中…");
+        castButton.setText(getString(R.string.action_stop));
+        setStatus(getString(R.string.status_starting));
     }
 
     @Override
@@ -256,11 +207,17 @@ public class MainActivity extends Activity implements ScreenCastService.Listener
     private void setStatus(String message) {
         if (statusView != null) {
             statusView.setText(message);
+            // 语义色反馈:错误/警告/正常,均满足 AA 对比度
+            int color;
+            if (message.contains("未发现") || message.contains("请先") || message.contains("必须是")
+                    || message.contains("未授权") || message.contains("失败") || message.contains("断开")) {
+                color = getColor(R.color.error);
+            } else if (message.contains("扫描中") || message.contains("启动中")) {
+                color = getColor(R.color.warning);
+            } else {
+                color = getColor(R.color.on_secondary_container);
+            }
+            statusView.setTextColor(color);
         }
-    }
-
-    private int dp(int value) {
-        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value,
-                getResources().getDisplayMetrics());
     }
 }

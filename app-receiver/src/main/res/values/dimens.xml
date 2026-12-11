@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4dp spacing scale -->
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_6">24dp</dimen>
+    <dimen name="space_8">32dp</dimen>
+    <dimen name="space_12">48dp</dimen>
+
+    <!-- 5% overscan safe area on 1080p TV (~96px = 48dp at xhdpi) -->
+    <dimen name="safe_area">48dp</dimen>
+    <dimen name="card_min_width">480dp</dimen>
+    <dimen name="card_padding">32dp</dimen>
+
+    <dimen name="radius_md">12dp</dimen>
+    <dimen name="radius_lg">20dp</dimen>
+    <dimen name="radius_card">24dp</dimen>
+    <dimen name="stroke_hairline">1dp</dimen>
+
+    <!-- 10-foot type scale: supporting text >= 14sp, primary info >= 18sp -->
+    <dimen name="text_label">14sp</dimen>
+    <dimen name="text_body_sm">16sp</dimen>
+    <dimen name="text_body">18sp</dimen>
+    <dimen name="text_title">24sp</dimen>
+    <dimen name="text_headline">32sp</dimen>
+    <dimen name="text_display">36sp</dimen>
+    <dimen name="text_pin">56sp</dimen>
+</resources>

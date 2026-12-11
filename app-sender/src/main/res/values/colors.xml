@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand anchor: #1E6FFF from ic_linktv.xml -->
+    <color name="primary">#FF1E6FFF</color>
+    <color name="primary_ink">#FF0B57D0</color>
+    <color name="primary_container">#FFDCE9FF</color>
+    <color name="on_primary">#FFFFFFFF</color>
+    <color name="on_primary_container">#FF0B2A5B</color>
+    <color name="secondary_container">#FFE8F0FC</color>
+    <color name="on_secondary_container">#FF1B3557</color>
+
+    <color name="background">#FFF7F9FD</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_variant">#FFF4F7FC</color>
+    <color name="on_surface">#FF12233B</color>
+    <color name="on_surface_variant">#FF5B6B84</color>
+    <color name="outline">#FFD7E0EE</color>
+    <color name="outline_variant">#FFE9EFF7</color>
+
+    <!-- Semantic status colors, AA contrast on their containers -->
+    <color name="success">#FF0F7B4F</color>
+    <color name="success_container">#FFD9F2E5</color>
+    <color name="error">#FFB3261E</color>
+    <color name="error_container">#FFF9DEDC</color>
+    <color name="warning">#FF8A5A00</color>
+    <color name="warning_container">#FFFFECC8</color>
+
+    <color name="ripple">#331E6FFF</color>
+</resources>

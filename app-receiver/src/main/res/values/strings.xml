@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinkCast</string>
+    <string name="brand_title">LinkCast</string>
+    <string name="brand_subtitle">屏幕投送 · 接收端</string>
+
+    <string name="waiting_title">等待设备连接</string>
+    <string name="label_address">接收端地址</string>
+    <string name="label_pin">配对码</string>
+    <string name="hint_action">在发送端点击「扫描局域网接收端」，或手动输入地址与配对码</string>
+    <string name="footer_hint">两端需处于同一局域网 · 版本号保持一致</string>
+
+    <string name="status_starting">启动中…</string>
+    <string name="status_waiting">等待设备连接…</string>
+    <string name="status_disconnected">连接断开，等待重新连接</string>
+</resources>

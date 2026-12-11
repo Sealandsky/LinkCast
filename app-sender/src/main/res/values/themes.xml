@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Platform Material theme only: no AppCompat / Material Components dependency. -->
+    <style name="Theme.LinkCast" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/primary</item>
+        <item name="android:colorPrimaryDark">@color/primary_ink</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:colorControlActivated">@color/primary</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+
+    <!-- Type scale: 12 / 14 / 16 / 18 / 22 / 28 -->
+    <style parent="" name="TextAppearance.LinkCast.Display">
+        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:fontFamily">sans-medium</item>
+    </style>
+    <style parent="" name="TextAppearance.LinkCast.Headline">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:fontFamily">sans-medium</item>
+    </style>
+    <style parent="" name="TextAppearance.LinkCast.Title">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:fontFamily">sans-medium</item>
+    </style>
+    <style parent="" name="TextAppearance.LinkCast.Body">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+    <style parent="" name="TextAppearance.LinkCast.BodySmall">
+        <item name="android:textSize">@dimen/text_body_sm</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+    </style>
+    <style parent="" name="TextAppearance.LinkCast.Label">
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:fontFamily">sans-medium</item>
+    </style>
+    <style parent="" name="TextAppearance.LinkCast.SectionTitle">
+        <item name="android:textSize">@dimen/text_body_sm</item>
+        <item name="android:textColor">@color/primary_ink</item>
+        <item name="android:fontFamily">sans-medium</item>
+    </style>
+
+    <!-- Components -->
+    <style parent="" name="Widget.LinkCast.Button.Filled">
+        <item name="android:background">@drawable/bg_button_filled</item>
+        <item name="android:textColor">@color/on_primary</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:fontFamily">sans-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:paddingStart">@dimen/space_6</item>
+        <item name="android:paddingEnd">@dimen/space_6</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style parent="" name="Widget.LinkCast.Button.Tonal">
+        <item name="android:background">@drawable/bg_button_tonal</item>
+        <item name="android:textColor">@color/on_secondary_container</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:fontFamily">sans-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:paddingStart">@dimen/space_4</item>
+        <item name="android:paddingEnd">@dimen/space_4</item>
+        <item name="android:drawablePadding">@dimen/space_2</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style parent="" name="Widget.LinkCast.Button.Text">
+        <item name="android:background">@drawable/bg_button_text</item>
+        <item name="android:textColor">@color/primary_ink</item>
+        <item name="android:textSize">@dimen/text_body_sm</item>
+        <item name="android:fontFamily">sans-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:paddingStart">@dimen/space_3</item>
+        <item name="android:paddingEnd">@dimen/space_3</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style parent="" name="Widget.LinkCast.EditText">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textColorHint">@color/on_surface_variant</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:minHeight">@dimen/input_height</item>
+        <item name="android:paddingStart">@dimen/space_4</item>
+        <item name="android:paddingEnd">@dimen/space_4</item>
+        <item name="android:paddingTop">@dimen/space_3</item>
+        <item name="android:paddingBottom">@dimen/space_3</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:inputType">text</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style parent="" name="Widget.LinkCast.CheckBox">
+        <item name="android:buttonTint">@color/checkbox_tint</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:paddingStart">@dimen/space_2</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+</resources>

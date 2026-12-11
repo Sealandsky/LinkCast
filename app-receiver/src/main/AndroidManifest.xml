@@ -13,8 +13,8 @@
         android:allowBackup="false"
         android:icon="@drawable/ic_linktv"
         android:banner="@drawable/app_banner"
-        android:label="LinkCast"
-        android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+        android:label="@string/app_name"
+        android:theme="@style/Theme.LinkCast.Tv">
 
         <activity
             android:name=".MainActivity"

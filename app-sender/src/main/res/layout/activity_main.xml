@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_6"
+        android:paddingEnd="@dimen/space_6"
+        android:paddingTop="@dimen/space_8"
+        android:paddingBottom="@dimen/space_8">
+
+        <!-- Brand header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_8"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_linktv" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_3"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextAppearance.LinkCast.Display"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brand_title" />
+
+                <TextView
+                    style="@style/TextAppearance.LinkCast.BodySmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brand_subtitle" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Connection -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_4"
+            android:background="@drawable/bg_card"
+            android:elevation="@dimen/card_elevation"
+            android:orientation="vertical"
+            android:padding="@dimen/space_4">
+
+            <TextView
+                style="@style/TextAppearance.LinkCast.SectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_3"
+                android:text="@string/section_connection" />
+
+            <EditText
+                android:id="@+id/ip_input"
+                style="@style/Widget.LinkCast.EditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_ip"
+                android:inputType="textUri" />
+
+            <Button
+                android:id="@+id/scan_button"
+                style="@style/Widget.LinkCast.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:drawableStart="@drawable/ic_scan"
+                android:text="@string/action_scan" />
+
+            <EditText
+                android:id="@+id/pin_input"
+                style="@style/Widget.LinkCast.EditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:hint="@string/hint_pin"
+                android:inputType="number" />
+        </LinearLayout>
+
+        <!-- Options -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:elevation="@dimen/card_elevation"
+            android:orientation="vertical"
+            android:padding="@dimen/space_4">
+
+            <TextView
+                style="@style/TextAppearance.LinkCast.SectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_2"
+                android:text="@string/section_options" />
+
+            <CheckBox
+                android:id="@+id/audio_toggle"
+                style="@style/Widget.LinkCast.CheckBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/option_audio" />
+
+            <TextView
+                style="@style/TextAppearance.LinkCast.BodySmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_8"
+                android:text="@string/option_audio_summary" />
+
+            <CheckBox
+                android:id="@+id/mute_toggle"
+                style="@style/Widget.LinkCast.CheckBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:enabled="false"
+                android:text="@string/option_mute" />
+
+            <TextView
+                style="@style/TextAppearance.LinkCast.BodySmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_8"
+                android:text="@string/option_mute_summary" />
+        </LinearLayout>
+
+        <!-- Primary action -->
+        <Button
+            android:id="@+id/cast_button"
+            style="@style/Widget.LinkCast.Button.Filled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_6"
+            android:drawablePadding="@dimen/space_2"
+            android:drawableStart="@drawable/ic_cast"
+            android:text="@string/action_cast" />
+
+        <!-- Status -->
+        <TextView
+            android:id="@+id/status_view"
+            style="@style/TextAppearance.LinkCast.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:background="@drawable/bg_status"
+            android:gravity="center"
+            android:minHeight="@dimen/touch_min"
+            android:padding="@dimen/space_3"
+            android:text="@string/status_ready" />
+
+        <Button
+            android:id="@+id/overlay_button"
+            style="@style/Widget.LinkCast.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:text="@string/overlay_request" />
+
+        <TextView
+            style="@style/TextAppearance.LinkCast.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:gravity="center"
+            android:text="@string/footer_hint" />
+    </LinearLayout>
+</ScrollView>

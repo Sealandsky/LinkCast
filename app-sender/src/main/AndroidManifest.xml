@@ -11,8 +11,8 @@
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_linktv"
-        android:label="LinkCast 投屏"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+        android:label="@string/app_name"
+        android:theme="@style/Theme.LinkCast">
 
         <activity
             android:name=".MainActivity"

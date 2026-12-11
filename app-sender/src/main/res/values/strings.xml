@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinkCast</string>
+    <string name="brand_title">LinkCast</string>
+    <string name="brand_subtitle">屏幕投送 · 发送端</string>
+
+    <string name="section_connection">连接接收端</string>
+    <string name="section_options">投屏选项</string>
+
+    <string name="hint_ip">接收端 IP 地址</string>
+    <string name="hint_pin">配对码（扫描后自动填入）</string>
+    <string name="action_scan">扫描局域网接收端</string>
+    <string name="action_cast">开始投屏</string>
+    <string name="action_stop">停止投屏</string>
+
+    <string name="option_audio">同时投屏设备声音</string>
+    <string name="option_audio_summary">音视频走独立通道，可实时开关</string>
+    <string name="option_mute">设备静音（声音只从接收端出）</string>
+    <string name="option_mute_summary">需先开启声音投屏</string>
+
+    <string name="status_ready">就绪</string>
+    <string name="overlay_granted">悬浮窗已授权 · 防旋转卡帧</string>
+    <string name="overlay_request">授权悬浮窗（防止旋转后画面卡住）</string>
+    <string name="footer_hint">两端需处于同一局域网 · 版本号保持一致</string>
+
+    <!-- runtime status strings -->
+    <string name="status_scanning">扫描中…</string>
+    <string name="status_no_device">未发现接收端，请确认两端同网段且接收端已打开</string>
+    <string name="status_host_empty">请先扫描或填写接收端 IP</string>
+    <string name="status_pin_invalid">配对码必须是数字</string>
+    <string name="status_capture_denied">未授权屏幕录制</string>
+    <string name="status_stopped">已停止</string>
+    <string name="status_starting">启动中…</string>
+    <string name="status_muted">已静音设备，声音仅从接收端出</string>
+    <string name="status_discovered_one">已发现 %1$s，配对码已填入</string>
+    <string name="status_discovered_many">发现 %1$d 个接收端，已选 %2$s</string>
+</resources>

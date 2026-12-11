@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <!-- Video fills the entire screen; the transform matrix logic depends on this. -->
+    <TextureView
+        android:id="@+id/texture_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Overscan-safe waiting card. Padding here does NOT affect the TextureView above. -->
+    <FrameLayout
+        android:id="@+id/status_card"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="@dimen/safe_area">
+
+        <LinearLayout
+            android:id="@+id/status_panel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_card_tv"
+            android:gravity="center_horizontal"
+            android:minWidth="@dimen/card_min_width"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_linktv"
+                    android:tint="@color/primary" />
+
+                <TextView
+                    style="@style/TextAppearance.LinkCast.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_3"
+                    android:text="@string/brand_title" />
+
+                <TextView
+                    style="@style/TextAppearance.LinkCast.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_3"
+                    android:text="@string/brand_subtitle" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/TextAppearance.LinkCast.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/waiting_title" />
+
+            <TextView
+                style="@style/TextAppearance.LinkCast.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:text="@string/label_address" />
+
+            <TextView
+                android:id="@+id/address_view"
+                style="@style/TextAppearance.LinkCast.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace" />
+
+            <TextView
+                style="@style/TextAppearance.LinkCast.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/label_pin" />
+
+            <TextView
+                android:id="@+id/pin_view"
+                style="@style/TextAppearance.LinkCast.Pin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pin"
+                android:paddingStart="@dimen/space_6"
+                android:paddingEnd="@dimen/space_6"
+                android:paddingTop="@dimen/space_2"
+                android:paddingBottom="@dimen/space_2" />
+
+            <TextView
+                android:id="@+id/status_view"
+                style="@style/TextAppearance.LinkCast.BodySmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:gravity="center"
+                android:text="@string/status_starting" />
+
+            <TextView
+                style="@style/TextAppearance.LinkCast.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:gravity="center"
+                android:letterSpacing="0"
+                android:text="@string/hint_action" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
