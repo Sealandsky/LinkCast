@@ -6,6 +6,7 @@ import android.media.AudioTrack;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
+import android.os.Build;
 
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
@@ -119,7 +120,7 @@ public class AudioServer extends Thread {
 
             int minBuf = AudioTrack.getMinBufferSize(sampleRate,
                     AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
-            track = new AudioTrack.Builder()
+            AudioTrack.Builder builder = new AudioTrack.Builder()
                     .setAudioAttributes(new AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -130,10 +131,15 @@ public class AudioServer extends Thread {
                             .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
                             .build())
                     .setTransferMode(AudioTrack.MODE_STREAM)
-                    .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
                     // 小缓冲压低延迟(~42ms);解码循环阻塞写会自然节流
-                    .setBufferSizeInBytes(Math.max(minBuf, 8192))
-                    .build();
+                    .setBufferSizeInBytes(Math.max(minBuf, 8192));
+            // PERFORMANCE_MODE_LOW_LATENCY 自 API 26 才有。低版本上直接调用会抛
+            // NoSuchMethodError(属于 Error,catch (Exception) 抓不住),音频线程会静默死掉、
+            // 只剩视频可用;因此按 SDK 版本保护,低版本退化为默认性能模式(延迟略高但可用)。
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                builder.setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY);
+            }
+            track = builder.build();
             track.play();
             LogUtil.i("音频播放开始");
 
