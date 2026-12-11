@@ -26,10 +26,12 @@ if [[ ! -f keystore.properties ]]; then
   exit 1
 fi
 
-# Homebrew 的 openjdk@17 是 keg-only，未软链时 gradlew 找不到 java
-if [[ -z "${JAVA_HOME:-}" ]] && ! command -v java >/dev/null 2>&1; then
-  CANDIDATE=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
-  if [[ -d "$CANDIDATE" ]]; then
+# Homebrew 的 openjdk@17 是 keg-only，未软链时 gradlew 找不到 java。
+# 注意：macOS 自带 /usr/bin/java 占位程序，command -v java 会成功但运行报
+# "Unable to locate a Java Runtime"，所以只认真正可执行的 java。
+CANDIDATE=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+if [[ -z "${JAVA_HOME:-}" || ! -x "${JAVA_HOME:-}/bin/java" ]]; then
+  if [[ -x "$CANDIDATE/bin/java" ]]; then
     export JAVA_HOME="$CANDIDATE"
     export PATH="$JAVA_HOME/bin:$PATH"
   fi
