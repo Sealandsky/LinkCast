@@ -20,10 +20,10 @@
 
 | 文件 | 装到 | 角色 |
 |---|---|---|
-| `LinkCast-Phone-v0.2.0.apk` | ColorOS 系统设备 | 发送端（投出屏幕） |
-| `LinkCast-TV-v0.2.0.apk` | Android TV / 电视盒子 / 安卓手机 | 接收端（显示画面） |
+| `LinkCast-Phone-v0.2.1.apk` | ColorOS 系统设备 | 发送端（投出屏幕） |
+| `LinkCast-TV-v0.2.1.apk` | Android TV / 电视盒子 / 安卓手机 | 接收端（显示画面） |
 
-> 两端版本号必须一致。从 v0.1.0 升级需**两端都更新**（协议与鉴权机制有变更）。
+> 两端请保持同一版本。v0.1.0 及更早版本升级需**两端都更新**（协议与鉴权机制有变更）；v0.2.0 → v0.2.1 协议未变，但建议同时更新。
 
 ## 效果预览
 
@@ -48,8 +48,8 @@
 把 APK 传到设备上安装（需允许「安装未知来源应用」），两端都要装：
 
 ```bash
-adb install -r LinkCast-TV-v0.2.0.apk
-adb install -r LinkCast-Phone-v0.2.0.apk
+adb install -r LinkCast-TV-v0.2.1.apk
+adb install -r LinkCast-Phone-v0.2.1.apk
 ```
 
 接收端若通过无线 ADB 安装，需先开启开发者选项与网络 ADB：

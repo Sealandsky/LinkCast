@@ -12,7 +12,7 @@ body:
     attributes:
       label: LinkCast 版本
       description: 发送端与接收端的版本号
-      placeholder: "两端均为 v0.2.0"
+      placeholder: "两端均为 v0.2.1"
     validations:
       required: true
   - type: input
