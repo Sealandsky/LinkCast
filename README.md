@@ -14,13 +14,22 @@
 
 ---
 
+## 下载
+
+到 [Releases](https://github.com/Sealandsky/LinkCast/releases) 下载两个 APK：
+
+| 文件 | 装到 | 角色 |
+|---|---|---|
+| `LinkCast-Phone-v0.2.0.apk` | ColorOS 系统设备 | 发送端（投出屏幕） |
+| `LinkCast-TV-v0.2.0.apk` | Android TV / 电视盒子 / 安卓手机 | 接收端（显示画面） |
+
+> 两端版本号必须一致。从 v0.1.0 升级需**两端都更新**（协议与鉴权机制有变更）。
+
 ## 效果预览
 
 手机整屏实时镜像到电视，画面与声音同步（下图为 ColorOS 系统设备 → 索尼 X91K 实拍）：
 
 ![LinkCast 投屏效果](docs/preview.jpg)
-
----
 
 ## 特性亮点
 
@@ -32,22 +41,9 @@
 - **零第三方依赖** —— 两端纯 Java 实现，无 SDK、无 native 库
 - **无需 root** —— 基于系统标准的 MediaProjection / MediaCodec / AudioPlaybackCapture API
 
----
-
 ## 快速开始
 
-### 1. 下载
-
-到 [Releases](https://github.com/Sealandsky/LinkCast/releases) 下载两个 APK：
-
-| 文件 | 装到 | 角色 |
-|---|---|---|
-| `LinkCast-Phone-v0.2.0.apk` | ColorOS 系统设备 | 发送端（投出屏幕） |
-| `LinkCast-TV-v0.2.0.apk` | Android TV / 电视盒子 / 安卓手机 | 接收端（显示画面） |
-
-> 两端版本号必须一致。从 v0.1.0 升级需**两端都更新**（协议与鉴权机制有变更）。
-
-### 2. 安装
+### 1. 安装
 
 把 APK 传到设备上安装（需允许「安装未知来源应用」），两端都要装：
 
@@ -62,15 +58,13 @@ adb install -r LinkCast-Phone-v0.2.0.apk
 adb connect <接收端IP>:5555
 ```
 
-### 3. 开始投屏
+### 2. 开始投屏
 
 1. **接收端**打开 LinkCast，屏幕显示本机 IP 与随机**配对码**。
 2. **发送端**打开 LinkCast，点「扫描局域网接收端」——会自动填入 IP 与配对码（也可手动填写）。
 3. 按需勾选「同时投屏手机声音」，点「开始投屏」，授权屏幕录制即可。
 
 > 首次安装建议一并发给发送端**悬浮窗权限**，用于避免静止画面时旋转卡帧（原因见「已知限制」）。
-
----
 
 ## 适用场景 / 系统要求
 
@@ -82,8 +76,6 @@ adb connect <接收端IP>:5555
 | 权限 | 屏幕录制、悬浮窗（推荐） | 无特殊权限 |
 
 典型用途：在没有 Miracast 的电视上看整屏内容、演示 App、投浏览器网页、大屏看视频。测试环境为一加 15 → 索尼 X91K（BRAVIA VH21, Android 12），但两端均不绑定具体机型。
-
----
 
 ## 工作原理
 
@@ -121,8 +113,6 @@ adb connect <接收端IP>:5555
 - 接收端 AAC 解码 → AudioTrack 直写，走接收端音量
 - 捕获用 `AudioPlaybackCapture`（USAGE_MEDIA），受保护内容（DRM）按系统策略不可捕获
 
----
-
 ## 从源码构建
 
 需要 JDK 17 与 Android SDK（compileSdk 34）。版本号统一在 `gradle.properties` 的 `versionCode` / `versionName` 定义，两端共享。
@@ -147,8 +137,6 @@ adb install -r app-sender/build/outputs/apk/debug/app-sender-debug.apk
 
 **发布签名**：release 包签名凭据放在项目根目录的 `keystore.properties`（格式见 `CONTRIBUTING.md`），该文件与 `*.jks` 均已 gitignore。未提供该文件时 release 构建仍可完成，只是产物未签名。CI（GitHub Actions）在每次 push/PR 时自动跑单元测试并构建 debug 包。
 
----
-
 ## 已知限制
 
 - DRM/受保护内容（视频与音频）无法捕获，属系统策略限制
@@ -157,13 +145,9 @@ adb install -r app-sender/build/outputs/apk/debug/app-sender-debug.apk
 - 投屏静止画面依赖「损伤发生器」持续制造显示损伤，需授权悬浮窗权限才能完全避免旋转后卡帧
 - **网络安全**：视频/音频走明文 TCP，配对码仅做连接鉴权、不加密内容。请在可信局域网使用；公共 WiFi 下同一网段设备理论上可嗅探屏幕内容。配对码每次启动随机，可降低被误连/蹭连的概率。
 
----
-
 ## 设计故事
 
 开发动机、真实踩坑记录与被放弃的方案见 **[docs/DESIGN.md](docs/DESIGN.md)**；代码里保留了对应注释，可按关键词检索。
-
----
 
 ## License
 
