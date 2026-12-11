@@ -1,5 +1,9 @@
 # LinkCast
 
+<p align="center">
+  <img src="docs/banner.png" width="560" alt="LinkCast — Screen Mirroring">
+</p>
+
 [![Release](https://img.shields.io/github/v/release/Sealandsky/LinkCast?include_prereleases&style=flat-square)](https://github.com/Sealandsky/LinkCast/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84.svg?style=flat-square)](https://www.android.com/)
