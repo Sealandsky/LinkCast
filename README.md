@@ -1,7 +1,7 @@
 # LinkCast
 
 <p align="center">
-  <img src="docs/banner.png" width="560" alt="LinkCast — Screen Mirroring">
+  <img src="docs/banner.png" width="640" alt="LinkCast — Screen Mirroring">
 </p>
 
 [![Release](https://img.shields.io/github/v/release/Sealandsky/LinkCast?include_prereleases&style=flat-square)](https://github.com/Sealandsky/LinkCast/releases)
