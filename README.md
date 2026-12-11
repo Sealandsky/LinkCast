@@ -12,9 +12,9 @@
 
 ## 效果预览
 
-> 📷 待补：投屏时的截图或 GIF（发送端界面 + 接收端画面）最能让人一眼看懂。
-> 录好后放进 `docs/preview.gif`，再把本段替换为：
-> `![LinkCast 投屏效果](docs/preview.gif)`
+手机整屏实时镜像到电视，画面与声音同步（下图为 ColorOS 系统设备 → 索尼 X91K 实拍）：
+
+![LinkCast 投屏效果](docs/preview.jpg)
 
 ---
 
