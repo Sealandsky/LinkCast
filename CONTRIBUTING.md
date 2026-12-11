@@ -12,8 +12,8 @@
 
 ```bash
 ./gradlew testDebugUnitTest                                   # 单元测试
-./gradlew :app-tv:assembleDebug :app-phone:assembleDebug      # debug 包
-./gradlew :app-tv:assembleRelease :app-phone:assembleRelease  # release 包
+./gradlew :app-receiver:assembleDebug :app-sender:assembleDebug      # debug 包
+./gradlew :app-receiver:assembleRelease :app-sender:assembleRelease  # release 包
 ```
 
 提交前请确保 `./gradlew testDebugUnitTest` 通过。CI 会在每次 push 和 PR 时自动跑测试与 debug 构建。
@@ -54,6 +54,21 @@ keytool -genkeypair -v -keystore linkcast-release.jks -alias linkcast \
 - 两端日志 tag 统一为 `LinkCast`（`adb logcat -s LinkCast` 可过滤）
 - 新增协议字段需同时更新 README 的协议章节，并兼顾旧版本兼容
 - 资源清理路径的 `catch` 若确实可安全忽略，请用 `ignored` 命名并加注释说明原因；不要静默吞掉真实错误
+
+## 品牌图与截图
+
+Android TV 入口横幅与 README 页头图由 `tools/gen_banner.swift` 生成，改设计请改这个源文件，然后运行：
+
+```bash
+tools/gen_banner.sh
+```
+
+脚本会同步产出两份（需要 macOS 的 `swift` + `sips`）：
+
+- `docs/banner.png` —— 1280×720，README 页头高清图
+- `app-receiver/src/main/res/drawable-xhdpi/app_banner.png` —— 640×360，即 320×180dp @xhdpi 的 TV 入口横幅
+
+**不要直接编辑这两张 PNG**，否则两份会不同步。改动 banner 后需重新编译 release APK 并更新 GitHub Release 附件。`docs/preview.jpg` 是实拍效果图，单独维护。
 
 ## 提交 PR
 

@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "LinkCast"
-include(":app-tv", ":app-phone")
+include(":app-receiver", ":app-sender")

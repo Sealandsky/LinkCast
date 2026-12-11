@@ -30,12 +30,12 @@ jobs:
         run: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Build debug APKs
-        run: ./gradlew :app-tv:assembleDebug :app-phone:assembleDebug --no-daemon
+        run: ./gradlew :app-receiver:assembleDebug :app-sender:assembleDebug --no-daemon
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
           name: linkcast-apks
           path: |
-            app-tv/build/outputs/apk/debug/*.apk
-            app-phone/build/outputs/apk/debug/*.apk
+            app-receiver/build/outputs/apk/debug/*.apk
+            app-sender/build/outputs/apk/debug/*.apk
